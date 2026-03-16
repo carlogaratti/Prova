@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div>
+    <h1>{{ editMode ? 'Edit Item' : 'New Item' }}</h1>
+    <p>{{ editMode ? 'Update item details' : 'Add a new item to your tenant' }}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:540px">
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="form-group">
+      <label for="sku">SKU <span style="color:var(--danger)">*</span></label>
+      <input id="sku" formControlName="sku" placeholder="ITEM-001"
+             [class.error]="isInvalid('sku')">
+      @if (isInvalid('sku')) {
+        <span class="error-msg">SKU is required (alphanumeric, hyphens, underscores, dots)</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="name">Name <span style="color:var(--danger)">*</span></label>
+      <input id="name" formControlName="name" placeholder="Product name"
+             [class.error]="isInvalid('name')">
+      @if (isInvalid('name')) {
+        <span class="error-msg">Name is required</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" formControlName="description" rows="3"
+                placeholder="Optional description"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="categories">Categories</label>
+      <input id="categories" formControlName="categories"
+             placeholder="electronics, accessories (comma-separated)">
+      <span class="hint">Separate multiple categories with commas</span>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" formControlName="status">
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </div>
+
+    @if (objectKeys(customAttributes()).length > 0) {
+      <div class="form-section">
+        <h3>Custom Attributes</h3>
+        @for (key of objectKeys(customAttributes()); track key) {
+          <div class="form-group">
+            <label>{{ key }}</label>
+            <input type="text" class="form-control"
+                   [value]="customAttributes()[key]"
+                   (input)="updateCustomAttribute(key, $any($event.target).value)" />
+          </div>
+        }
+      </div>
+    }
+
+    <div style="display:flex;gap:0.75rem;margin-top:1rem">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        @if (loading()) { <span class="spinner"></span> }
+        {{ editMode ? 'Save Changes' : 'Create Item' }}
+      </button>
+      <a routerLink="/items" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>

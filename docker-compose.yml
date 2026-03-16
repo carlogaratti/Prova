@@ -1,0 +1,74 @@
+version: '3.9'
+
+services:
+
+  # ─── PostgreSQL ───────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: tetriax-postgres
+    environment:
+      POSTGRES_DB:       tetriax
+      POSTGRES_USER:     tetriax
+      POSTGRES_PASSWORD: tetriax
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tetriax -d tetriax"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tetriax-net
+
+  # ─── Backend ──────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tetriax-backend
+    environment:
+      DB_URL:      jdbc:postgresql://postgres:5432/tetriax
+      DB_USERNAME: tetriax
+      DB_PASSWORD: tetriax
+      JWT_SECRET:  ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      CORS_ORIGINS: http://localhost:4200,http://localhost:80,http://localhost,https://localhost
+      INTEGRATION_BASE_PATH: /app/integration
+    volumes:
+      - ./integration:/app/integration
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - tetriax-net
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─── Frontend ─────────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tetriax-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+    networks:
+      - tetriax-net
+
+volumes:
+  postgres_data:
+
+networks:
+  tetriax-net:
+    driver: bridge

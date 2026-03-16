@@ -1,0 +1,70 @@
+/* === CAPLAB Custom Theme (Option D — Cyan / Clinical) === */
+/* Activated when <body class="theme-caplab"> is set.        */
+/* Core styles (styles.scss) remain the default for all other tenants. */
+
+.theme-caplab {
+  --primary:              #0891b2;
+  --primary-dark:         #0e7490;
+  --secondary:            #0284c7;
+  --success:              #059669;
+  --warning:              #d97706;
+  --danger:               #dc2626;
+  --info:                 #0891b2;
+
+  --bg-base:              #f0f9ff;
+  --bg-surface:           #ffffff;
+  --bg-sidebar:           #0c1a2e;
+  --bg-sidebar-hover:     #164e63;
+
+  --text-primary:         #0c1a2e;
+  --text-secondary:       #475569;
+  --text-inverse:         #f0f9ff;
+
+  --border:               #bae6fd;
+  --shadow-sm:            0 1px 3px rgba(8,145,178,.08);
+  --shadow-md:            0 4px 12px rgba(8,145,178,.14);
+  --shadow-lg:            0 10px 30px rgba(8,145,178,.18);
+
+  /* --- Component overrides --- */
+
+  .btn-primary {
+    background: var(--primary);
+    &:hover:not(:disabled) { background: var(--primary-dark); }
+  }
+
+  .btn-secondary {
+    color: var(--primary);
+    border-color: var(--primary);
+    &:hover:not(:disabled) { background: rgba(8,145,178,.08); }
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8,145,178,.15);
+  }
+
+  .table tbody tr:hover {
+    background: rgba(8,145,178,.04);
+  }
+
+  .spinner {
+    border-top-color: var(--primary);
+  }
+
+  .pagination button.active {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .category-badge {
+    background: #cffafe;
+    color: #164e63;
+  }
+
+  .customer-type-badge {
+    &.type-b2b { background: #cffafe; color: #164e63; }
+    &.type-b2c { background: #e0f2fe; color: #0c4a6e; }
+  }
+}

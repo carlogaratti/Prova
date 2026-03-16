@@ -1,0 +1,183 @@
+<div class="page-header">
+  <div>
+    <h1>Customers</h1>
+    <p>Manage customers within your tenant</p>
+  </div>
+  <div style="display:flex;gap:0.5rem">
+    <button class="btn btn-secondary" (click)="startImport()" [disabled]="importing()">
+      @if (importing()) { <span class="spinner"></span> Importing… }
+      @else { ↑ Import Customers }
+    </button>
+    <a routerLink="/customers/new" class="btn btn-primary">+ New Customer</a>
+  </div>
+</div>
+
+<!-- ── Import result panel ─────────────────────────────────────────────── -->
+@if (importError()) {
+  <div class="alert alert-error" style="display:flex;justify-content:space-between;align-items:center">
+    <span>{{ importError() }}</span>
+    <button (click)="closeImportPanel()" style="background:none;border:none;cursor:pointer;font-size:1.1rem">✕</button>
+  </div>
+}
+
+@if (importResults(); as results) {
+  <div class="card import-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <strong>Import completed — {{ results.length }} file(s) processed</strong>
+      <button (click)="closeImportPanel()" class="btn btn-secondary btn-sm">✕ Close</button>
+    </div>
+
+    @for (r of results; track r.fileName) {
+      <div class="import-file-result">
+        <div class="import-file-header">
+          <span class="import-filename">{{ r.fileName }}</span>
+          <div class="import-badges">
+            <span class="import-badge badge-created">+{{ r.created }} created</span>
+            <span class="import-badge badge-updated">↻{{ r.updated }} updated</span>
+            @if (r.skipped > 0) {
+              <span class="import-badge badge-skipped">⊘{{ r.skipped }} skipped</span>
+            }
+            @if (r.failed > 0) {
+              <span class="import-badge badge-failed">✕{{ r.failed }} failed</span>
+            }
+            <span class="import-badge badge-total">{{ r.totalRows }} rows</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" (click)="toggleLog(r.fileName)">
+            {{ showLog() === r.fileName ? 'Hide log' : 'Show log' }}
+          </button>
+        </div>
+
+        @if (showLog() === r.fileName) {
+          <pre class="import-log">@for (line of r.logLines; track $index) {
+{{ line }}
+}</pre>
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- ── Search panel ─────────────────────────────────────────────────────── -->
+<div class="card" style="margin-bottom:1rem;padding:1rem">
+  <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end">
+
+    <div style="flex:1;min-width:160px">
+      <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">CODE</label>
+      <input type="text" class="form-control" placeholder="Search by code…"
+             [ngModel]="searchCode()" (ngModelChange)="searchCode.set($event); onCodeInput()" />
+    </div>
+
+    <div style="min-width:130px">
+      <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">TYPE</label>
+      <select class="form-control"
+              [ngModel]="searchType()" (ngModelChange)="searchType.set($event); onFilterChange()">
+        <option value="">All types</option>
+        @for (t of customerTypes(); track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </div>
+
+    <div style="flex:1;min-width:160px">
+      <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">ADDRESS</label>
+      <input type="text" class="form-control" placeholder="Search by address…"
+             [ngModel]="searchAddress()" (ngModelChange)="searchAddress.set($event); onCodeInput()" />
+    </div>
+
+    @if (attributeKeys().length > 0) {
+      <div style="min-width:140px">
+        <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">ATTRIBUTE</label>
+        <select class="form-control"
+                [ngModel]="searchAttrKey()" (ngModelChange)="searchAttrKey.set($event); searchAttrValue.set(''); onFilterChange()">
+          <option value="">— select —</option>
+          @for (k of attributeKeys(); track k) {
+            <option [value]="k">{{ k }}</option>
+          }
+        </select>
+      </div>
+
+      @if (searchAttrKey()) {
+        <div style="min-width:140px">
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">VALUE</label>
+          <input type="text" class="form-control" placeholder="Filter value…"
+                 [ngModel]="searchAttrValue()" (ngModelChange)="searchAttrValue.set($event); onCodeInput()" />
+        </div>
+      }
+    }
+
+    <button class="btn btn-secondary" (click)="clearSearch()"
+            [disabled]="!searchCode() && !searchType() && !searchAddress() && !searchAttrKey()">
+      ✕ Clear
+    </button>
+  </div>
+</div>
+
+<!-- ── Main list ──────────────────────────────────────────────────────── -->
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading customers...</span>
+  </div>
+} @else if (customers().length === 0) {
+  <div class="empty-state card">
+    <p>No customers found.</p>
+    <a routerLink="/customers/new" class="btn btn-primary">Create your first customer</a>
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Type</th>
+          @if (attributeKeys().length > 0) { <th>Attributes</th> }
+          <th>Address</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of customers(); track c.id) {
+          <tr>
+            <td><code>{{ c.code }}</code></td>
+            <td>
+              <a [routerLink]="['/customers', c.id]" class="site-name">{{ c.name }}</a>
+            </td>
+            <td><span class="customer-type-badge type-{{ c.customerType }}">{{ c.customerType }}</span></td>
+            @if (attributeKeys().length > 0) {
+              <td>
+                @for (key of attributeKeys(); track key) {
+                  @if ((c.customAttributes ?? {})[key]) {
+                    <span class="category-badge">{{ key }}: {{ (c.customAttributes ?? {})[key] }}</span>
+                  }
+                }
+              </td>
+            }
+            <td>{{ c.address ?? '—' }}</td>
+            <td>{{ c.createdAt | slice:0:10 }}</td>
+            <td>
+              <div class="row-actions">
+                <a [routerLink]="['/customers', c.id]" class="btn btn-secondary btn-sm">View</a>
+                <a [routerLink]="['/customers', c.id, 'edit']" class="btn btn-secondary btn-sm">Edit</a>
+                <button class="btn btn-danger btn-sm" (click)="deleteCustomer(c)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Next ›</button>
+    </div>
+  }
+}

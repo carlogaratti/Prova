@@ -1,0 +1,29 @@
+# Maven / Java
+backend/target/
+*.class
+*.jar
+*.war
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# SSL certs (generated locally)
+frontend/ssl/
+
+# IDE
+.idea/
+*.iml
+.eclipse/
+.settings/
+.classpath
+.project
+*.sts4-cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes / logs
+*.log

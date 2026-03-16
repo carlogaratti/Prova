@@ -1,0 +1,134 @@
+<div class="page-header">
+  <div>
+    <h1>Items</h1>
+    <p>Manage items within your tenant</p>
+  </div>
+  <div style="display:flex;gap:0.5rem">
+    <button class="btn btn-secondary" (click)="startImport()" [disabled]="importing()">
+      @if (importing()) { <span class="spinner"></span> Importing… }
+      @else { ↑ Import Items }
+    </button>
+    <a routerLink="/items/new" class="btn btn-primary">+ New Item</a>
+  </div>
+</div>
+
+<!-- ── Import result panel ─────────────────────────────────────────────── -->
+@if (importError()) {
+  <div class="alert alert-error" style="display:flex;justify-content:space-between;align-items:center">
+    <span>{{ importError() }}</span>
+    <button (click)="closeImportPanel()" style="background:none;border:none;cursor:pointer;font-size:1.1rem">✕</button>
+  </div>
+}
+
+@if (importResults(); as results) {
+  <div class="card import-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <strong>Import completed — {{ results.length }} file(s) processed</strong>
+      <button (click)="closeImportPanel()" class="btn btn-secondary btn-sm">✕ Close</button>
+    </div>
+
+    @if (hasSkipped()) {
+    <div class="alert alert-warning" style="margin-bottom:1rem">
+      ⚠ Some rows are skipped. Please check log for detail.
+    </div>
+  }
+
+  @for (r of results; track r.fileName) {
+      <div class="import-file-result">
+        <div class="import-file-header">
+          <span class="import-filename">{{ r.fileName }}</span>
+          <div class="import-badges">
+            <span class="import-badge badge-created">+{{ r.created }} created</span>
+            <span class="import-badge badge-updated">↻{{ r.updated }} updated</span>
+            @if (r.skipped > 0) {
+              <span class="import-badge badge-skipped">⊘{{ r.skipped }} skipped</span>
+            }
+            @if (r.failed > 0) {
+              <span class="import-badge badge-failed">✕{{ r.failed }} failed</span>
+            }
+            <span class="import-badge badge-total">{{ r.totalRows }} rows</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" (click)="toggleLog(r.fileName)">
+            {{ showLog() === r.fileName ? 'Hide log' : 'Show log' }}
+          </button>
+        </div>
+
+        @if (showLog() === r.fileName) {
+          <pre class="import-log">@for (line of r.logLines; track $index) {
+{{ line }}
+}</pre>
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- ── Main list ──────────────────────────────────────────────────────── -->
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading items...</span>
+  </div>
+} @else if (items().length === 0) {
+  <div class="empty-state card">
+    <p>No items found.</p>
+    <a routerLink="/items/new" class="btn btn-primary">Create your first item</a>
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Categories</th>
+          <th>Attributes</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id) {
+          <tr>
+            <td><code>{{ item.sku }}</code></td>
+            <td>
+              <a [routerLink]="['/items', item.id]" class="site-name">{{ item.name }}</a>
+            </td>
+            <td>
+              @for (cat of (item.categories ?? []); track cat) {
+                <span class="category-badge">{{ cat }}</span>
+              }
+            </td>
+            <td>
+              @for (key of objectKeys(item.customAttributes ?? {}); track key) {
+                <span class="category-badge">{{ key }}: {{ (item.customAttributes ?? {})[key] }}</span>
+              }
+            </td>
+            <td><span class="status-badge status-{{ item.status }}">{{ item.status }}</span></td>
+            <td>{{ item.createdAt | slice:0:10 }}</td>
+            <td>
+              <div class="row-actions">
+                <a [routerLink]="['/items', item.id]" class="btn btn-secondary btn-sm">View</a>
+                <a [routerLink]="['/items', item.id, 'edit']" class="btn btn-secondary btn-sm">Edit</a>
+                <button class="btn btn-danger btn-sm" (click)="deleteItem(item)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Next ›</button>
+    </div>
+  }
+}

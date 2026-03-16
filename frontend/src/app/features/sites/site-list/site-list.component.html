@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div>
+    <h1>Sites</h1>
+    <p>Manage sites within your tenant</p>
+  </div>
+  @if (canManage) {
+    <a routerLink="/sites/new" class="btn btn-primary">+ New Site</a>
+  }
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading sites...</span>
+  </div>
+} @else if (sites().length === 0) {
+  <div class="empty-state card">
+    <p>No sites found.</p>
+    @if (canManage) {
+      <a routerLink="/sites/new" class="btn btn-primary">Create your first site</a>
+    }
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Tenant</th>
+          <th>City</th>
+          <th>Country</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (site of sites(); track site.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/sites', site.id]" class="site-name">{{ site.name }}</a>
+            </td>
+            <td><code>{{ site.code }}</code></td>
+            <td>
+              <span class="tenant-badge">{{ site.tenantCode }}</span>
+              {{ site.tenantName }}
+            </td>
+            <td>{{ site.city ?? '—' }}</td>
+            <td>{{ site.countryCode ?? '—' }}</td>
+            <td>{{ site.createdAt | slice:0:10 }}</td>
+            <td>
+              <div class="row-actions">
+                <a [routerLink]="['/sites', site.id]" class="btn btn-secondary btn-sm">View</a>
+                @if (canManage) {
+                  <a [routerLink]="['/sites', site.id, 'edit']" class="btn btn-secondary btn-sm">Edit</a>
+                  <button class="btn btn-danger btn-sm" (click)="deleteSite(site)">Delete</button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Next ›</button>
+    </div>
+  }
+}

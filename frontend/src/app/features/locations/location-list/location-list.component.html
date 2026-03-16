@@ -1,0 +1,69 @@
+<div class="page-header">
+  <div>
+    <h1>Locations</h1>
+    <p>Manage locations for this site</p>
+  </div>
+  <div style="display:flex;gap:0.5rem">
+    @if (canManage) {
+      <a [routerLink]="['/sites', siteId, 'locations', 'new']" class="btn btn-primary">+ New Location</a>
+    }
+    <a [routerLink]="['/sites', siteId]" class="btn btn-secondary">← Back to Site</a>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="loading-state"><div class="spinner"></div><span>Loading locations...</span></div>
+} @else if (locations().length === 0) {
+  <div class="empty-state card">
+    <p>No locations found for this site.</p>
+    @if (canManage) {
+      <a [routerLink]="['/sites', siteId, 'locations', 'new']" class="btn btn-primary">Add first location</a>
+    }
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Side</th>
+          <th>Lane</th>
+          <th>Column</th>
+          <th>Check Digit</th>
+          <th>Created</th>
+          @if (canManage) { <th>Actions</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (loc of locations(); track loc.id) {
+          <tr>
+            <td><span class="status-badge status-active">{{ loc.side }}</span></td>
+            <td>{{ loc.lane }}</td>
+            <td>{{ loc.col }}</td>
+            <td><code>{{ loc.checkDigit ?? '—' }}</code></td>
+            <td>{{ loc.createdAt | slice:0:10 }}</td>
+            @if (canManage) {
+              <td>
+                <div class="row-actions">
+                  <a [routerLink]="['/sites', siteId, 'locations', loc.id, 'edit']" class="btn btn-secondary btn-sm">Edit</a>
+                  <button class="btn btn-danger btn-sm" (click)="delete(loc)">Delete</button>
+                </div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page() === 0">&#8249; Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Next &#8250;</button>
+    </div>
+  }
+}

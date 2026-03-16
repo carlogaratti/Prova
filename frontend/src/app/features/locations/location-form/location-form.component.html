@@ -1,0 +1,80 @@
+<div class="page-header">
+  <h1>{{ isEdit ? 'Edit Location' : 'New Location' }}</h1>
+  <a [routerLink]="['/sites', siteId, 'locations']" class="btn btn-secondary">← Cancel</a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<div class="card" style="max-width:520px">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+    <!-- Side -->
+    <div class="form-group">
+      <label>Side <span style="color:var(--danger)">*</span></label>
+      <select formControlName="side" class="form-control" [class.is-invalid]="isInvalid('side')">
+        <option value="">— select —</option>
+        @for (s of sides(); track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+      @if (isInvalid('side')) { <div class="invalid-feedback">Side is required</div> }
+    </div>
+
+    <!-- Add new side on the fly -->
+    <div class="form-group" style="display:flex;gap:0.5rem;align-items:flex-end">
+      <div style="flex:1">
+        <label>Add new side value</label>
+        <input type="text" class="form-control" placeholder="e.g. center"
+               [value]="newSide()" (input)="newSide.set($any($event.target).value)" />
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="addSide()" [disabled]="!newSide().trim()">
+        + Add
+      </button>
+    </div>
+
+    <!-- Lane -->
+    <div class="form-group">
+      <label>Lane <span style="color:var(--danger)">*</span></label>
+      <input type="number" formControlName="lane" class="form-control" min="1"
+             [class.is-invalid]="isInvalid('lane')" />
+      @if (isInvalid('lane')) { <div class="invalid-feedback">Lane must be ≥ 1</div> }
+    </div>
+
+    <!-- Column -->
+    <div class="form-group">
+      <label>Column <span style="color:var(--danger)">*</span></label>
+      <input type="number" formControlName="col" class="form-control" min="1"
+             [class.is-invalid]="isInvalid('col')" />
+      @if (isInvalid('col')) { <div class="invalid-feedback">Column must be ≥ 1</div> }
+    </div>
+
+    <!-- Check Digit Calculator -->
+    <div class="form-group">
+      <label>Barcode (12 chars) — for check digit calculation</label>
+      <div style="display:flex;gap:0.5rem">
+        <input type="text" class="form-control" maxlength="12" placeholder="Enter 12 numeric chars"
+               [value]="barcodeInput()" (input)="barcodeInput.set($any($event.target).value)" />
+        <button type="button" class="btn btn-secondary" (click)="calculateCheckDigit()">
+          Calculate
+        </button>
+      </div>
+    </div>
+
+    <!-- Check Digit (result) -->
+    <div class="form-group">
+      <label>Check Digit</label>
+      <input type="text" formControlName="checkDigit" class="form-control" maxlength="1"
+             placeholder="Computed or manual" readonly />
+    </div>
+
+    <div style="display:flex;gap:0.5rem;margin-top:1.5rem">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        @if (loading()) { <span class="spinner"></span> }
+        {{ isEdit ? 'Save Changes' : 'Create Location' }}
+      </button>
+      <a [routerLink]="['/sites', siteId, 'locations']" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>

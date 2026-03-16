@@ -1,0 +1,45 @@
+<div class="page-header">
+  <div><h1>Tenants</h1><p>Global tenant management (SUPER_ADMIN only)</p></div>
+  <a routerLink="/tenants/new" class="btn btn-primary">+ New Tenant</a>
+</div>
+
+@if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+@if (loading()) {
+  <div class="loading-state"><div class="spinner"></div> Loading tenants...</div>
+} @else if (tenants().length === 0) {
+  <div class="empty-state card">
+    <p>No tenants found.</p>
+    <a routerLink="/tenants/new" class="btn btn-primary">Create first tenant</a>
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr><th>Name</th><th>Code</th><th>Legal Name</th><th>Country</th><th>Created</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (tenant of tenants(); track tenant.id) {
+          <tr>
+            <td><strong>{{ tenant.name }}</strong></td>
+            <td><code>{{ tenant.code }}</code></td>
+            <td>{{ tenant.legalName ?? '—' }}</td>
+            <td>{{ tenant.countryCode ?? '—' }}</td>
+            <td>{{ tenant.createdAt | slice:0:10 }}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" (click)="deleteTenant(tenant)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Next ›</button>
+    </div>
+  }
+}

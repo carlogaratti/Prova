@@ -1,0 +1,105 @@
+<div class="page-header">
+  <div><h1>Users</h1><p>Manage users in this tenant</p></div>
+  <a routerLink="/users/new" class="btn btn-primary">+ New User</a>
+</div>
+
+@if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+@if (isSuperAdmin && platformUsers().length > 0) {
+  <section class="platform-section">
+    <h2 class="section-title">Platform Administrators</h2>
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr><th>Username</th><th>Full Name</th><th>Role</th><th>Last Login</th></tr>
+        </thead>
+        <tbody>
+          @for (u of platformUsers(); track u.id) {
+            <tr>
+              <td><span class="platform-user-icon">⬡</span> {{ u.email }}</td>
+              <td>{{ u.fullName ?? '—' }}</td>
+              <td><span class="badge badge-super">{{ u.platformRole }}</span></td>
+              <td>{{ u.lastLoginAt ? (u.lastLoginAt | slice:0:10) : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+@if (isSuperAdmin && adminTenantUsers().length > 0) {
+  <section class="platform-section">
+    <h2 class="section-title">Tenant Administrators</h2>
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr><th>Email</th><th>Full Name</th><th>Role</th><th>Tenant</th><th>Last Login</th></tr>
+        </thead>
+        <tbody>
+          @for (u of adminTenantUsers(); track u.id) {
+            <tr>
+              <td>{{ u.email }}</td>
+              <td>{{ u.fullName ?? '—' }}</td>
+              <td><span class="badge badge-admin-tenant">{{ u.tenantRole }}</span></td>
+              <td><span class="tenant-badge">{{ u.tenantCode }}</span></td>
+              <td>{{ u.lastLoginAt ? (u.lastLoginAt | slice:0:10) : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+<h2 class="section-title">Tenant Users</h2>
+
+@if (!hasTenant) {
+  <div class="empty-state card">
+    <p>No tenant selected. Pass an <code>X-Tenant-Code</code> header or log in as a tenant user to manage tenant users.</p>
+  </div>
+} @else if (loading()) {
+  <div class="loading-state"><div class="spinner"></div> Loading users...</div>
+} @else if (users().length === 0) {
+  <div class="empty-state card">
+    <p>No users found.</p>
+    <a routerLink="/users/new" class="btn btn-primary">Create first user</a>
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Email</th><th>Full Name</th><th>Roles</th><th>Created</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.email }}</td>
+            <td>{{ user.fullName ?? '—' }}</td>
+            <td>
+              @if (user.tenantRole) {
+                <span class="badge badge-admin-tenant">{{ user.tenantRole }}</span>
+              } @else {
+                <span class="badge badge-info">{{ user.siteRoles.length }} site role(s)</span>
+              }
+            </td>
+            <td>{{ user.createdAt | slice:0:10 }}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" (click)="deleteUser(user)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page() === 0">‹ Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Next ›</button>
+    </div>
+  }
+}

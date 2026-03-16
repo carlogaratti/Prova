@@ -1,0 +1,77 @@
+<div class="page-header">
+  <div><h1>New User</h1><p>{{ isSuperAdmin ? 'Create a platform or tenant user' : 'Add a user to this tenant' }}</p></div>
+  <a routerLink="/users" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card" style="max-width:540px">
+  @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+    @if (isSuperAdmin) {
+      <!-- Role selector -->
+      <div class="form-group">
+        <label>Role *</label>
+        <div class="role-selector">
+          <label class="role-option" [class.selected]="selectedRole === 'ADMIN_TENANT'">
+            <input type="radio" formControlName="role" value="ADMIN_TENANT">
+            <span class="role-label">
+              <strong>Admin Tenant</strong>
+              <small>Manages sites within one tenant</small>
+            </span>
+          </label>
+          <label class="role-option" [class.selected]="selectedRole === 'SUPER_ADMIN'">
+            <input type="radio" formControlName="role" value="SUPER_ADMIN">
+            <span class="role-label">
+              <strong>Super Admin</strong>
+              <small>Platform-level administrator</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tenant selector — required for ADMIN_TENANT -->
+      @if (selectedRole === 'ADMIN_TENANT') {
+        <div class="form-group">
+          <label>Tenant *</label>
+          <select formControlName="tenantId" [class.error]="isInvalid('tenantId')">
+            <option value="">— select a tenant —</option>
+            @for (t of tenants(); track t.id) {
+              <option [value]="t.id">{{ t.name }} ({{ t.code }})</option>
+            }
+          </select>
+          @if (isInvalid('tenantId')) {
+            <span class="error-msg">Tenant is required for Admin Tenant role</span>
+          }
+        </div>
+      }
+    }
+
+    <div class="form-group">
+      <label>{{ isSuperAdmin && selectedRole === 'SUPER_ADMIN' ? 'Username' : 'Email' }} *</label>
+      <input type="text" formControlName="email"
+             [placeholder]="isSuperAdmin && selectedRole === 'SUPER_ADMIN' ? 'username' : 'user@example.com'"
+             [class.error]="isInvalid('email')">
+      @if (isInvalid('email')) { <span class="error-msg">This field is required</span> }
+    </div>
+
+    <div class="form-group">
+      <label>Password *</label>
+      <input type="password" formControlName="password" placeholder="Password"
+             [class.error]="isInvalid('password')">
+      @if (isInvalid('password')) { <span class="error-msg">Password is required</span> }
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input formControlName="fullName" placeholder="Jane Doe">
+    </div>
+
+    <div style="display:flex;gap:.75rem;margin-top:1rem">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        @if (loading()) { <span class="spinner"></span> } Create User
+      </button>
+      <a routerLink="/users" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>

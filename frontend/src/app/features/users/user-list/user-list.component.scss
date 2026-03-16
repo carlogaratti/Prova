@@ -1,0 +1,47 @@
+.loading-state { display:flex;align-items:center;gap:1rem;color:var(--text-secondary);margin:2rem 0 }
+.empty-state { text-align:center;padding:3rem; p { color:var(--text-secondary);margin-bottom:1rem } }
+.row-actions { display:flex;gap:.5rem }
+
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin: 1.5rem 0 0.75rem;
+}
+
+.platform-section { margin-bottom: 0.5rem; }
+
+.platform-user-icon { font-size: 0.85rem; margin-right: 0.3rem; opacity: 0.7; }
+
+.tenant-badge {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+
+.badge-admin-tenant {
+  background: #0891b2;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.badge-super {
+  background: #7c3aed;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
